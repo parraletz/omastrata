@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.parraletz.omastrata",
+  "name": "OmaStrata",
+  "version": "1.0.0",
+  "author": "Alex Parra (parraletz)",
+  "license": "MIT",
+  "description": "Start, switch and stop local Strata AI models from the Omarchy bar. GPU/RAM monitoring, themed terminal monitor, web UI access.",
+  "repository": "https://github.com/parraletz/omastrata",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "OmaStrata",
+    "description": "Local Strata models: load, switch, stop, monitor.",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
