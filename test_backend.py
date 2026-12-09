@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+import urllib.error
+import urllib.request
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("backend", Path(__file__).with_name("backend.py"))
@@ -50,6 +52,15 @@ class BackendTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "nothing stopped"):
                     backend.apply("stop", None, True)
                 run.assert_not_called()
+
+    def test_redirect_never_leaves_loopback(self):
+        """A 302 from port 8080 must not be followed to another host."""
+        handler = backend._NoRedirect()
+        req = urllib.request.Request("http://127.0.0.1:8080/v1/models")
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            handler.redirect_request(req, None, 302, "Found",
+                                     {"Location": "http://evil.example/steal"}, "http://evil.example/steal")
+        ctx.exception.close()
 
     def test_plain_text_sinks(self):
         import re

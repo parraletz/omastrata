@@ -44,9 +44,19 @@ def identify(data):
     return next((key for key, spec in MODELS.items() if row.get("id") == spec["id"]), "")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects: the probe must never leave loopback."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(
+            req.full_url, code, "Redirect refused: loopback-only probe", headers, fp
+        )
+
+
 def server():
-    # Ignore proxy environment variables for this loopback-only probe.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    # Ignore proxy environment variables and refuse redirects for this
+    # loopback-only probe. A redirect is treated as an unrecognized service.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
     try:
         with opener.open(URL + "/v1/models", timeout=2) as response:
             raw = response.read(65537)
