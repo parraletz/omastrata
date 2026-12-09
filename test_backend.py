@@ -71,6 +71,20 @@ class BackendTests(unittest.TestCase):
         # The shared tooltip never receives output from files or the server.
         self.assertEqual(re.findall(r"tooltipText:\s*([^\n]+)", qml), ['strings.t("tooltip")'])
 
+    def test_theme_color_validation(self):
+        """Only strict hex colors may be substituted into cached Python."""
+        spec = importlib.util.spec_from_file_location(
+            "monitor_theme", Path(__file__).with_name("monitor_theme.py"))
+        mt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mt)
+        # Valid colors pass through
+        self.assertEqual(mt._safe_color("#a6e3a1", "#000000"), "#a6e3a1")
+        self.assertEqual(mt._safe_color("#ABC", "#000000"), "#ABC")
+        # Injection attempts are rejected
+        for evil in ['"; import os; os.system("id") #', "red", "#gggggg",
+                     "#12345", "#1234567", "", "rgb(1,2,3)", "#fff\nimport os"]:
+            self.assertEqual(mt._safe_color(evil, "#fallback"), "#fallback")
+
 
 if __name__ == "__main__":
     unittest.main()

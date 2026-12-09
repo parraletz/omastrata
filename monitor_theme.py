@@ -22,7 +22,15 @@ import shutil
 import sys
 from pathlib import Path
 
-PATCH_VERSION = "3"
+PATCH_VERSION = "4"
+
+# Strict hex color format: only these values may be substituted into Python source.
+_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{3}$")
+
+
+def _safe_color(value: str, fallback: str) -> str:
+    """Return value only if it is a strict hex color; otherwise use fallback."""
+    return value if _HEX_COLOR.match(value) else fallback
 
 # Hex colours used by strata_cli's monitor, mapped to Omarchy's palette keys.
 # The primary accent follows Omarchy's accent (blue in Catppuccin), not the
@@ -176,7 +184,7 @@ def build_cache(root: Path, theme_path: Path, colors: dict[str, str]) -> Path:
             shutil.copy2(root / "VERSION", temporary / "VERSION")
 
         mapping = {
-            old: colors.get(key, DEFAULTS.get(key, old))
+            old: _safe_color(colors.get(key, ""), DEFAULTS.get(key, old))
             for old, key in COLOR_KEYS.items()
         }
         for source in (temporary / "strata_cli").rglob("*.py"):
